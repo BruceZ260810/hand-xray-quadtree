@@ -1,0 +1,21 @@
+{
+  "status": "LATENCY_COMPLETE",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8570",
+  "hardware": "NVIDIA H100 80GB HBM3 MIG 1g.10gb",
+  "memory_gib": 9.75,
+  "pytorch": "2.14.1",
+  "cuda_build": "13.2",
+  "precision": "fp32 tensors with torch float32_matmul_precision=high (TF32 permitted), shared across all conditions",
+  "batch": 1,
+  "threads": 2,
+  "sample_images": 32,
+  "repeats": 3,
+  "warmups": 5,
+  "all_six_on_same_allocated_device": true,
+  "online_tokenization": true,
+  "raw_BMP_decode_and_inverse_coordinates_included": true,
+  "first_call_definition": "Model loaded and CUDA context initialized, first application call before warmups; excludes imports/weight loading",
+  "cache_caveat": "No decoded canvas/token application cache. OS/NFS bytes may be cached and are not forcibly evicted. Conditions randomized per hand and repeat.",
+  "source_sha256": "28df8ed3ed0d53280bb61bf2b36ed9ca4d54db9c6e3a4c95ec8ae4e2d4c96c1c",
+  "protocol_sha256": "fa091442956a4f6228c5820bcf571564fa8f79a4e78dea39e58b1612bf06bcc5"
+}

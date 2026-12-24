@@ -1,0 +1,5 @@
+Region,Layout,ΔIoU
+finger,Edge-QT,+0.0151
+wrist,Edge-QT,+0.0572
+finger,Entropy-QT,-0.0034
+wrist,Entropy-QT,+0.0453

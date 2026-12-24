@@ -1,0 +1,108 @@
+{
+  "source_revision": "4fd528bbf697dd5d7db293cbba0f849297ad536d",
+  "methods": [
+    "uniform",
+    "edge",
+    "entropy"
+  ],
+  "budgets": [
+    64,
+    256
+  ],
+  "seeds": [
+    17,
+    29,
+    42,
+    73,
+    101
+  ],
+  "architecture": {
+    "width": 192,
+    "layers": 12,
+    "heads": 3,
+    "queries": 15,
+    "parameter_count": 5620228,
+    "pretrained": false
+  },
+  "joints": [
+    "MCP-T",
+    "MCP-I",
+    "MCP-M",
+    "MCP-R",
+    "MCP-S",
+    "PIP-I",
+    "PIP-M",
+    "PIP-R",
+    "PIP-S",
+    "CMC-M",
+    "CMC-R",
+    "CMC-S",
+    "SC",
+    "SR",
+    "STT"
+  ],
+  "block_rules": {
+    "uniform": "8x8 or 16x16 equal grid",
+    "edge": "Gaussian sigma1; Sobel; 4-direction NMS; thresholds35/90; 8-connected hysteresis; split largest valid-region edge-pixel count",
+    "entropy": "fixed 32 bins on uint8 (value >> 3); score=valid intersection pixel count times Shannon entropy in bits",
+    "valid_region": "nonzero rectangular image extent in the shared 512 canvas; exterior padding excluded from scores; all canvas leaves still sampled",
+    "ties": "larger side first, then top-to-bottom y and left-to-right x",
+    "sampler": "shared area-mean downsample each square to 16x16, float32 /255",
+    "geometry": "shared cx,cy,side normalized by512; same Fourier position/scale encoder",
+    "labels_used_for_splitting": false
+  },
+  "epochs": 50,
+  "batch_size": 16,
+  "workers": 0,
+  "optimizer": {
+    "name": "AdamW",
+    "lr": 0.0003,
+    "weight_decay": 0.05,
+    "clip_norm": 1.0,
+    "warmup_epochs": 3,
+    "cosine_lr_floor": 0.1
+  },
+  "loss": {
+    "l1": 5,
+    "giou": 2,
+    "identity_matching": "fixed category-to-query, mask-normalized"
+  },
+  "model_selection": "max official validation mean IoU; earliest epoch wins ties; no early stopping; all50epochs",
+  "latency": {
+    "batch_size": 1,
+    "sample_test_hands": 32,
+    "repeats": 3,
+    "warmups": 5,
+    "random_order_seed": 2026,
+    "output": "15 named boxes restored to original BMP pixel xyxy on CPU",
+    "endpoints": "raw BMP decode+shared canvas transform+online tokenize+H2D+forward+D2H+inverse coordinates",
+    "no_precomputed_inputs": true,
+    "first_call": "model-loaded, before warmup; excludes process startup and weight loading",
+    "storage_caveat": "OS/NFS cache not evicted; application never reuses decoded images or tokens"
+  },
+  "precision": "fp32 tensors with torch float32_matmul_precision=high (TF32 permitted), shared across all conditions",
+  "software": {
+    "python": "3.11.5",
+    "torch": "2.14.1",
+    "cuda_build": "13.2",
+    "numpy": "2.4.2"
+  },
+  "initial_state_sha256": {
+    "17": "249be0027f69ccb2963968be74aa3c7c5c84813273817284c49b4b87e6031a58",
+    "29": "ca7c767db05cd84c1c212daa905124b4fa17327c23b372639a01db03d17e155d",
+    "42": "d01d66907ac954f0b60223d8679fb85e66a80900eb3b31fb88d826c92367b265",
+    "73": "dad2a96badcd436406ae6764a31a8be5c7f04432a5c7e42decc598fea292dedb",
+    "101": "3a459b8f27960db11fb956992c650a6008a210b54445db6d221c0322b87ec2df"
+  },
+  "order_sha256": {
+    "17": "a893a106109c97678dc1c5552e2ec9fef8027f9192e99507de85d07f2f857635",
+    "29": "bf100ca9a7387aefeea1e9e94ab54d934b8cc1dddd3a11154e31a86c3a1a15aa",
+    "42": "c6510aa11a22c28af860fed7a3a1faca58582267ec930ccf725ce506bf20f65f",
+    "73": "2706b8c6710eacf4b452077c50a10e5e49d57511b73a6bc0d02b297d04a46ffa",
+    "101": "5f96c9932ec078a0d566b877f636bba9399ea76b3fef0a0620d56d08fcf5c3f2"
+  },
+  "fits": 30,
+  "bootstrap_draws": 10000,
+  "bootstrap_seed": 2026,
+  "timing_seed": 17
+}

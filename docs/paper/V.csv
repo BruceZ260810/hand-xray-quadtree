@@ -1,0 +1,7 @@
+Tokens,Layout,Input,Patching,Forward,Total
+64,Uniform,6.15,1.13,2.56,9.97
+64,Edge-QT,6.69,10.30,2.57,19.84
+64,Entropy-QT,6.11,2.45,2.56,11.54
+256,Uniform,5.89,2.02,2.53,10.71
+256,Edge-QT,5.75,10.71,2.55,19.37
+256,Entropy-QT,6.79,3.61,2.54,13.40

@@ -1,0 +1,12 @@
+{
+  "allocation.csv": "858570dfbb34feaba11da38406b76f523f04a685cb6a95e7b14e0255d5bf7e40",
+  "experiment_config.json": "877d0105399db925711b06d478919825dc70c4911db6703cd15d4e13932048c3",
+  "latency.csv": "4238e39e46d8704d409022b60919ee75a9a428bbbee4ab6b033d586f84a9a68b",
+  "latency_metadata.json": "cf2d002819bda36ea50a49c054b1ffc2d42ad084d014dc46cb0a10d6b6b88249",
+  "latency_trials.csv": "4a904180382fac8342c053662e2c85a9d0e7b1843939a8e918ecfb2fdfd30d7e",
+  "paired5.csv": "8e2e77fa204baef29d2d3713ee43192d0d6f0cd53eb570cdc1eef0a2ab20e9dc",
+  "runs30.csv": "e1669d3dc72a33c3399d602a26babf694f35383022a40498621a2520e2ddfed5",
+  "software_requirements.txt": "ca06853863e45a879ece3016b8e7b996ea12cba7fc8aa22c503dfd0ce643ba2b",
+  "summary5.csv": "bf8240bc9a9710c2df3ad2c44a1c129b4209194312440845f6124988b9ff5f19",
+  "training_receipts.csv": "95188ae39b3fe0879a1a16a8b7d1c48a9afb7445e718d552b93e100170410b76"
+}
