@@ -6,13 +6,29 @@ A ViT-Tiny localizer predicts 15 named joint boxes from a whole-hand radiograph.
 
 [Paper tables](docs/paper/tables.md) · [Experiment settings](reference_results/experiment_config.json) · [Provenance and testing](docs/PROVENANCE.md)
 
-## 1. Check the supplied results and run optional CPU tests
+## Start here for review
 
-From the extracted project root, use Python 3.11 or later. The following commands work offline without a GPU, data access or additional Python packages.
+| Goal | Requirements | What you can verify |
+|---|---|---|
+| [Check the paper tables](docs/paper/tables.md) | Python 3.11+, no dataset | Recalculate means, SDs and paired changes from 30 archived runs and check timing medians |
+| [Test the pipeline](synthetic-qa/) | CPU and Python dependencies | Exercise all 30 configurations for one epoch on 16 artificial images |
+| [Retrain from scratch](experiments/) | Authorized dataset, Linux and CUDA GPU | Train 30 full models, recompute patient intervals for the new fits and measure latency |
+
+Original patient-level predictions and weights are private. The aggregate files alone cannot reconstruct the published patient bootstrap intervals. Fresh training can vary with the software stack, precision and hardware.
+
 
 ```bash
-python analysis/verify_results.py
-python analysis/generate_paper_tables.py
+git clone https://github.com/BruceZ260810/hand-xray-quadtree.git
+cd hand-xray-quadtree
+```
+
+## 1. Check the supplied results and run optional CPU tests
+
+From the project root, use Python 3.11 or later. The following commands work offline without a GPU, data access or additional Python packages.
+
+```bash
+python3 analysis/verify_results.py
+python3 analysis/generate_paper_tables.py
 ```
 
 The first command checks hashes, training receipts, means, sample SDs, paired estimates and median timings. The second writes Tables III–V and the data for Fig. 1 to `results/paper/`. Independent reconstruction of patient intervals requires private predictions.
@@ -30,11 +46,14 @@ The fixture runs one CPU epoch for each of the 30 combinations. Look for `All re
 
 ## 2. Download the study data
 
+If you skipped the CPU test, set up and activate the environment in Section 1 before downloading. For a download-only machine, installing `huggingface_hub` alone is sufficient.
+
 Obtain access to [RAM-H1200-v1](https://huggingface.co/datasets/TokyoTechMagicYang/RAM-H1200-v1) through your own Hugging Face account. The [dataset authors’ benchmark](https://github.com/YSongxiao/RAM-H1200) describes the original annotations and tasks. Keep the images, patient-level outputs and checkpoints in authorized private storage. The [downloader](ram_nibi/fetch_data.py) uses your existing Hugging Face login or prompts for a read token.
 
 Copying [dataset_revision.json](dataset_revision.json) before the first download selects the revision used in the study, `4fd528bbf697dd5d7db293cbba0f849297ad536d`. The `-n` option preserves any existing revision file. If `raw/source_revision.json` already exists, check that its `revision` matches the value above before downloading. To resume a download, rerun the downloader in the same directory.
 
 ```bash
+umask 077
 mkdir -p raw
 cp -n dataset_revision.json raw/source_revision.json
 python ram_nibi/fetch_data.py raw
@@ -57,7 +76,7 @@ Start from a fresh private copy. The pipeline crops the nonzero bounding rectang
 Transfer a fresh copy with the authorized `raw/` directory to private scratch. Leave credentials and virtual environments on the source machine. Use the login node for submission and monitoring. Supply the allocation base name, to which the script appends `_cpu` or `_gpu`.
 
 ```bash
-cd "$SCRATCH/hand-xray-quadtree-5seed"
+cd "$SCRATCH/hand-xray-quadtree"
 export RAM_ACCOUNT=YOUR_ALLOCATION_BASE
 bash ram_nibi/submit.sh prepare
 ```
@@ -84,6 +103,8 @@ python run.py verify
 - `preflight` freezes initialization and epoch orders. Review the three validation examples in `results/step3_matrix/five_seed_v1/private/`. Preflight expects a new experiment directory. To resume, rerun `train` directly.
 - `train` runs 30 fits sequentially with checkpoints every ten epochs. It exports test predictions after model selection is complete. `report` produces aggregates and per-seed regional scores. `latency` measures seed 17 only. `verify` checks 1,500 epochs, 60 prediction sets and 576 timing trials.
 - Fresh outputs go to `results/step3_matrix/five_seed_v1/`. Use `python analysis/generate_paper_tables.py --source results/step3_matrix/five_seed_v1` for the new run. The supplied study records remain in `reference_results/`.
+
+For comparison, Table III aggregates five seeds, Table IV uses seed-independent patch widths, and Table V times only seed 17. Check the [Nibi versions](reference_results/software_requirements.txt) for context. Use the portable requirements file for installation outside the cluster.
 
 ## 5. Five-seed test results on Nibi
 

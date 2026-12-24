@@ -6,13 +6,29 @@
 
 [结果表](docs/paper/tables.md) · [实验配置](reference_results/experiment_config.json) · [代码来源与测试范围](docs/PROVENANCE.md)
 
-## 1. 先核验结果，再按需运行合成测试
+## 教授和审阅者快速入口
 
-解压后在项目根目录运行。核验随附的汇总结果只需 Python 3.11 或更高版本，无需 GPU、联网或数据访问权限。
+| 核查目标 | 需要的资源 | 可核查的内容 |
+|---|---|---|
+| [论文结果](docs/paper/tables.md) | Python 3.11+，无需下载数据 | 从已归档的 30 次实验重算均值、标准差和配对差值，核对计时中位数 |
+| [合成测试](synthetic-qa/) | CPU 和 Python 依赖 | 16 张模拟图像，30 个组合各一轮，验证训练和评估流程 |
+| [从头训练](experiments/) | 数据集授权、Linux 和 CUDA GPU | 30 次完整训练，重算新模型的患者级区间并测量延迟 |
+
+原始逐患者预测和权重未公开。仅用汇总表无法独立重算论文中的患者级置信区间。重新训练可能因软件版本、数值精度和硬件而产生差异。
+
 
 ```bash
-python analysis/verify_results.py
-python analysis/generate_paper_tables.py
+git clone https://github.com/BruceZ260810/hand-xray-quadtree.git
+cd hand-xray-quadtree
+```
+
+## 1. 先核验结果，再按需运行合成测试
+
+以下命令均在项目根目录运行。核验随附的汇总结果只需 Python 3.11 或更高版本，无需 GPU、联网或数据访问权限。
+
+```bash
+python3 analysis/verify_results.py
+python3 analysis/generate_paper_tables.py
 ```
 
 第一条命令检查文件摘要、训练回执、均值、标准差、配对差值与计时中位数。第二条命令将表 III、IV、V 和图 1 的数值导出至 `results/paper/`。独立重算患者级置信区间需要私有预测文件。
@@ -30,11 +46,14 @@ python synthetic-qa/run.py
 
 ## 2. 下载实验数据
 
+即使跳过合成测试，下载前也需要按第 1 节创建并激活虚拟环境、安装依赖。仅下载数据可单独安装 `huggingface_hub`。
+
 使用自己的 Hugging Face 账号在 [RAM-H1200-v1 数据集页面](https://huggingface.co/datasets/TokyoTechMagicYang/RAM-H1200-v1)申请访问权限。关于原始标注和评测任务，可查阅[数据集作者的基准代码](https://github.com/YSongxiao/RAM-H1200)。请将原始影像、逐患者结果和模型权重保存在获准使用的私有存储空间中。[下载脚本](ram_nibi/fetch_data.py)会读取已有的 Hugging Face 登录信息，也可以根据提示输入只读访问令牌。
 
 首次下载前复制 [dataset_revision.json](dataset_revision.json)，可以将数据集固定在原实验使用的版本 `4fd528bbf697dd5d7db293cbba0f849297ad536d`。`-n` 会保留已有的版本文件。如果 `raw/source_revision.json` 已存在，请先确认其中的 `revision` 与上述版本一致。下载中断后，可在同一目录重新执行下载命令续传。
 
 ```bash
+umask 077
 mkdir -p raw
 cp -n dataset_revision.json raw/source_revision.json
 python ram_nibi/fetch_data.py raw
@@ -57,7 +76,7 @@ python ram_nibi/fetch_data.py raw
 将本目录及已获授权的 `raw/` 传入个人私有 scratch 目录，保留隐藏文件。不要传输虚拟环境或访问令牌。登录节点仅用于提交和查看作业。填写获准的账户基础名，脚本添加 `_cpu` 或 `_gpu`。
 
 ```bash
-cd "$SCRATCH/hand-xray-quadtree-5seed"
+cd "$SCRATCH/hand-xray-quadtree"
 export RAM_ACCOUNT=YOUR_ALLOCATION_BASE
 bash ram_nibi/submit.sh prepare
 ```
@@ -84,6 +103,8 @@ python run.py verify
 - `preflight` 冻结初始权重、各轮样本顺序并检查三张验证手片。查看 `results/step3_matrix/five_seed_v1/private/`。预检使用新目录。断点续训直接重跑 `train`，不要重跑预检。
 - `train` 顺序完成 30 次训练后导出测试预测。每 10 轮保存续训状态。`report` 生成汇总表及逐种子区域结果，`latency` 只测种子 17。`verify` 核验 1,500 轮、60 组预测和 576 条计时记录。
 - 新结果在 `results/step3_matrix/five_seed_v1/`。用 `python analysis/generate_paper_tables.py --source results/step3_matrix/five_seed_v1` 生成本轮表格。随附的参考数据独立存放在 `reference_results/`。
+
+检查结果时，表 III 使用五个种子的指标，表 IV 的分块边长与种子无关，表 V 仅使用种子 17。新环境可先对照 [Nibi 版本记录](reference_results/software_requirements.txt)，请勿将集群专用包版本直接当作本机安装清单。
 
 ## 5. Nibi 五种子测试结果
 
